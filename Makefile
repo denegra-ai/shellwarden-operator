@@ -27,7 +27,7 @@ SANDBOX_BASE_DIGEST ?= sha256:8b39ffabffe34dbd03644f0d92e82587681bca5ced1cf762a9
 # release step (docs/RELEASING.md). The lab targets use a local registry instead (LAB_*).
 REGISTRY ?= ghcr.io/denegra-ai
 # The released image, pinned by digest (built by .github/workflows/image.yaml as v$(VERSION)).
-IMG ?= $(REGISTRY)/shellwarden-operator@sha256:6d515c50e42f08186fdf5d1718c53af08424a451cd5dabbdac8c0f74f889555c
+IMG ?= $(REGISTRY)/shellwarden-operator@sha256:ae2b2daf6dcf351b23b05d7314c9bb1963cb9892a436e3a6dd479d1a94a8ad15
 BUNDLE_IMG ?= $(REGISTRY)/shellwarden-operator-bundle:v$(VERSION)
 CATALOG_IMG ?= $(REGISTRY)/shellwarden-operator-catalog:v$(VERSION)
 REVISION ?= $(shell git rev-parse HEAD 2>/dev/null)

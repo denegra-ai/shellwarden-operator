@@ -5,8 +5,8 @@ metadata:
   annotations:
     capabilities: Seamless Upgrades
     categories: AI/Machine Learning, Security
-    containerImage: ghcr.io/denegra-ai/shellwarden-operator@sha256:6d515c50e42f08186fdf5d1718c53af08424a451cd5dabbdac8c0f74f889555c
-    createdAt: '2026-11-29T21:03:25Z'
+    containerImage: ghcr.io/denegra-ai/shellwarden-operator@sha256:ae2b2daf6dcf351b23b05d7314c9bb1963cb9892a436e3a6dd479d1a94a8ad15
+    createdAt: '2026-11-29T21:04:47Z'
     description: Installs and upgrades OpenShell (CNCF), the runtime that runs AI agents in kernel-confined sandboxes. Community project.
     repository: https://github.com/denegra-ai/shellwarden-operator
     support: Denegra (community)
@@ -625,7 +625,7 @@ spec:
                   type: RuntimeDefault
               containers:
               - name: manager
-                image: ghcr.io/denegra-ai/shellwarden-operator@sha256:6d515c50e42f08186fdf5d1718c53af08424a451cd5dabbdac8c0f74f889555c
+                image: ghcr.io/denegra-ai/shellwarden-operator@sha256:ae2b2daf6dcf351b23b05d7314c9bb1963cb9892a436e3a6dd479d1a94a8ad15
                 args:
                 - --leader-elect
                 - --leader-election-id=shellwarden-operator
@@ -795,7 +795,7 @@ spec:
   replaces: shellwarden-operator.v0.1.2
   relatedImages:
   - name: operator
-    image: ghcr.io/denegra-ai/shellwarden-operator@sha256:6d515c50e42f08186fdf5d1718c53af08424a451cd5dabbdac8c0f74f889555c
+    image: ghcr.io/denegra-ai/shellwarden-operator@sha256:ae2b2daf6dcf351b23b05d7314c9bb1963cb9892a436e3a6dd479d1a94a8ad15
   - name: openshell-gateway
     image: quay.io/ai-openshell/gateway@sha256:9ee945079d1f9b784d59232ba38e133b9b2797b821dc5cadb4abfccb51902f1d
   - name: openshell-supervisor
