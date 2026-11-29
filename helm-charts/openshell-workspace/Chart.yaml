@@ -1,9 +1,6 @@
-# SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
-
 apiVersion: v2
-name: openshell-workspace
+appVersion: 0.1.10
 description: Namespace-scoped prerequisites for OpenShell Kubernetes sandboxes
+name: openshell-workspace
 type: application
-version: 0.1.8
-appVersion: "0.1.8"
+version: 0.1.10

@@ -1,4 +1,4 @@
-# Design: a community operator for NVIDIA OpenShell
+# Design: a community operator for OpenShell
 
 Status: v0.1.0 design, 2026-11-02. Product name **Denegra Shellwarden** (package
 `shellwarden-operator`). The API group does not depend on the name.
@@ -6,7 +6,7 @@ Status: v0.1.0 design, 2026-11-02. Product name **Denegra Shellwarden** (package
 ## What it is
 
 An open-source (Apache-2.0), Helm-based OLM operator that installs
-[NVIDIA OpenShell](https://github.com/NVIDIA/OpenShell), the Apache-2.0 runtime that runs AI
+[OpenShell](https://github.com/ai-openshell/openshell) (a CNCF project since November 2026, created at NVIDIA), the Apache-2.0 runtime that runs AI
 agents in kernel-confined sandboxes, on OpenShift and on any Kubernetes with OLM. It targets the
 two community catalogs: OperatorHub.io (`k8s-operatorhub/community-operators`) and OpenShift's
 community catalog (`redhat-openshift-ecosystem/community-operators-prod`).
@@ -14,24 +14,25 @@ community catalog (`redhat-openshift-ecosystem/community-operators-prod`).
 OpenShell ships only a Helm chart, labelled "Experimental" for Kubernetes, and no operator. This
 one makes it a one-click install from OperatorHub with upgrades managed by OLM.
 
-It is a community project by Denegra. It is not made, endorsed or supported by NVIDIA.
+It is a community project by Denegra. It is not made, endorsed or supported by the OpenShell
+project, the CNCF or NVIDIA.
 
 ## Shape
 
 ```
 OLM bundle (one CSV)
 ├── Deployment shellwarden-operator          helm-operator (operator-sdk), UBI 9
-│     reconciles  OpenShell            → upstream chart  openshell 0.1.8   (cluster: one per cluster)
+│     reconciles  OpenShell            → upstream chart  openshell 0.1.10  (cluster: one per cluster)
 │                 OpenShellWorkspace   → upstream chart  openshell-workspace (one per namespace)
-├── Deployment agent-sandbox-controller  kubernetes-sigs/agent-sandbox v1.0.10, unchanged image
+├── Deployment agent-sandbox-controller  kubernetes-sigs/agent-sandbox v1.0.12, unchanged image
 └── CRDs  openshells.openshell.denegra.ai
           openshellworkspaces.openshell.denegra.ai
-          sandboxes.agents.x-k8s.io          (from agent-sandbox v1.0.10, unchanged)
+          sandboxes.agents.x-k8s.io          (from agent-sandbox v1.0.12, unchanged)
 ```
 
 - **Helm-based, not Go.** The upstream chart is the tested description of an OpenShell install.
   A Go controller would be a second description that drifts. The CR's `spec` is the chart's
-  values, so NVIDIA's documented values work as written. Reconciling is `helm upgrade --install`
+  values, so OpenShell's documented values work as written. Reconciling is `helm upgrade --install`
   on every change, and edits to owned objects are put back.
 - **Upstream charts are vendored unchanged** under `helm-charts/`, pinned to the release tag,
   except for the default values listed in `helm-charts/PATCHES.md` (telemetry off, images by
@@ -94,7 +95,7 @@ AGENT_SANDBOX=required|bundled`):
 | Catalog | Variant | What the bundle carries |
 |---|---|---|
 | OperatorHub.io | `required` | `metadata/dependencies.yaml`: `olm.gvk agents.x-k8s.io/v1beta1 Sandbox`. OLM installs agent-sandbox-operator alongside. No CRD conflict with the operator that owns it |
-| community-operators-prod (OpenShift) | `bundled` | The `sandboxes.agents.x-k8s.io` CRD and the controller from the v1.0.10 release manifest, unchanged, as the CSV's second Deployment with upstream's ClusterRole; image from `registry.k8s.io` by digest. The CRD is an internal object, so the console does not offer it for hand creation |
+| community-operators-prod (OpenShift) | `bundled` | The `sandboxes.agents.x-k8s.io` CRD and the controller from the v1.0.12 release manifest, unchanged, as the CSV's second Deployment with upstream's ClusterRole; image from `registry.k8s.io` by digest. The CRD is an internal object, so the console does not offer it for hand creation |
 
 Why not bundle everywhere: two CSVs owning one CRD conflict in OLM, so on OperatorHub.io a user
 could not install both. Why not depend everywhere: on OpenShift there is nothing to resolve to.
@@ -118,7 +119,8 @@ Risks and the exit:
 
 ## OpenShift
 
-- **Version: 4.19 or later.** Bundle annotation `com.redhat.openshift.versions: "v4.19"`. The
+- **Version: 4.20 or later** since 0.1.3 (4.19 for 0.1.0–0.1.2). Bundle annotation
+  `com.redhat.openshift.versions: "v4.20"`: OpenShell 0.1.10 tests Kubernetes 1.33 and later. The
   RHCOS kernels of 4.16–4.18 are built without Landlock; OpenShell needs Landlock ABI 3+ and
   seccomp user notification, plus a CNI that enforces NetworkPolicy (OVN-Kubernetes does).
 - **SCC: restricted-v2, nothing privileged.** No SCC is created or bound. The gateway, the
@@ -126,7 +128,7 @@ Risks and the exit:
   do not pin UIDs: the chart's defaults pin `runAsUser: 1000` and `fsGroup: 1000`, which
   restricted-v2 refuses. The operator detects OpenShift at start (the `security.openshift.io` API
   is served) and then uses `watches-openshift.yaml`, which installs a vendored copy of the chart
-  whose defaults drop those pinned IDs exactly where NVIDIA's `values-openshift-scc.yaml` overlay
+  whose defaults drop those pinned IDs exactly where upstream's `values-openshift-scc.yaml` overlay
   nulls them (helm-operator's `overrideValues` cannot delete a value; tried, the API server got
   the string `"null"`). The SCC then assigns the namespace's range;
   sandbox pods read that range from the namespace annotation themselves. `SHELLWARDEN_PLATFORM` set on
@@ -156,7 +158,7 @@ Risks and the exit:
   all capabilities dropped. The bundled agent-sandbox controller runs the same way.
 
 On plain Kubernetes the node kernel must be 6.2-class (Landlock ABI 3). `minKubeVersion` is
-`1.29.0`, OpenShell's documented floor.
+`1.33.0` since 0.1.3, OpenShell's tested floor from 0.1.10 (`1.29.0` before).
 
 ## Install modes and RBAC
 
@@ -191,8 +193,10 @@ change Experimental interfaces within a patch.
 
 ## Naming and trademarks
 
-- Never "NVIDIA" in the product, operator, package or repository name. The display name and the
-  description say "for NVIDIA OpenShell" or "works with NVIDIA OpenShell".
+- Never "NVIDIA" in the product, operator, package or repository name. Since 0.1.3 the display
+  name says "for OpenShell" (OpenShell moved to the CNCF); before, it said "for NVIDIA OpenShell".
+  The
+  description says "for OpenShell" or "works with OpenShell".
 - Never "partner", "certified", "validated by", "official" or "supported by NVIDIA".
 - The description states it is a community project not affiliated with or endorsed by NVIDIA,
   and attributes the marks.
@@ -204,7 +208,7 @@ Names, decided 2026-11-02:
 
 | Where | Name |
 |---|---|
-| Display name (CSV `displayName`, README title, image label) | **Denegra Shellwarden for NVIDIA OpenShell**; "Denegra Shellwarden" where OpenShell is clear from context |
+| Display name (CSV `displayName`, README title, image label) | **Denegra Shellwarden for OpenShell** (until 0.1.2: "… for NVIDIA OpenShell"); "Denegra Shellwarden" where OpenShell is clear from context |
 | Package, repository, image | `shellwarden-operator`, `denegra-ai/shellwarden-operator`, `ghcr.io/denegra-ai/shellwarden-operator` |
 
 "Denegra" belongs to our name, never to NVIDIA's: "Denegra OpenShell Operator" was rejected
@@ -215,6 +219,6 @@ because it would join NVIDIA's product name to ours. Small unrelated GitHub proj
 
 - Postgres-backed HA gateway (works through `spec` values, not tested here).
 - cert-manager, Gateway API routes, Vault credential driver (values pass through, untested).
-- An OpenShift run on a multi-node cluster or on 4.19 itself (only CRC 4.20.5, single node, so far).
+- An OpenShift run on a multi-node cluster (only CRC 4.20.5, single node, so far).
 - An upgrade between two operator versions on OpenShift (0.1.0 → 0.1.1 was tested on kind only).
 - Arm64 operator image (the upstream images are multi-arch; ours is amd64 for now).

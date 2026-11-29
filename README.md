@@ -1,23 +1,26 @@
-# Denegra Shellwarden for NVIDIA OpenShell
+# Denegra Shellwarden for OpenShell
 
-> Community project by Denegra; not made, endorsed or supported by NVIDIA.
+> Community project by Denegra; not made, endorsed or supported by the OpenShell project, the
+> CNCF or NVIDIA.
 
-Denegra Shellwarden installs [NVIDIA OpenShell](https://github.com/NVIDIA/OpenShell) — the Apache-2.0 runtime
+Denegra Shellwarden installs [OpenShell](https://github.com/ai-openshell/openshell) — the Apache-2.0 runtime, a CNCF project,
 that runs AI agents in kernel-confined sandboxes — on OpenShift and on any Kubernetes with OLM,
 and keeps it upgraded. OpenShell ships a Helm chart and no operator; this is a Helm-based OLM
 operator that installs that chart, pinned and tested, from one `OpenShell` resource.
 
-| This operator | NVIDIA OpenShell | Agent Sandbox (kubernetes-sigs) |
+| This operator | OpenShell | Agent Sandbox (kubernetes-sigs) |
 |---|---|---|
 | 0.1.0, 0.1.1 | 0.1.6 | v1.0.9 (bundled) / Agent Sandbox Operator (OperatorHub.io) |
 | 0.1.2 | 0.1.8 | v1.0.10 (bundled) / Agent Sandbox Operator (OperatorHub.io) |
+| 0.1.3 | 0.1.10 | v1.0.12 (bundled) / Agent Sandbox Operator (OperatorHub.io) |
 
 Design and decisions: [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Requirements
 
 - Nodes with a Landlock ABI 3+ kernel (6.2-class) and seccomp user notification.
-- **OpenShift 4.19 or later** (4.16–4.18 kernels lack Landlock), or Kubernetes 1.29+ with OLM.
+- **OpenShift 4.20 or later** (4.16–4.18 kernels lack Landlock; 4.19 is below OpenShell's tested
+  Kubernetes 1.33), or Kubernetes 1.33+ with OLM.
 - A network plugin that enforces NetworkPolicy (OVN-Kubernetes, Calico, Cilium).
 - A default block-storage StorageClass, or `spec.server.dataStorageClass`.
 
@@ -54,7 +57,7 @@ openshell sandbox create -- sh -c 'echo hello from a sandbox'
 
 ### Differences from the upstream chart's defaults
 
-- Telemetry to NVIDIA is **off** unless `spec.server.telemetryEnabled: true`.
+- Anonymous telemetry is **off** unless `spec.server.telemetryEnabled: true`.
 - Images are pinned **by digest**; for a mirror set `spec.global.image.registry`.
 - On OpenShift the pinned pod UIDs are removed so `restricted-v2` assigns them
   (`watches-openshift.yaml`, detected at start; `SHELLWARDEN_PLATFORM` overrides).
@@ -97,7 +100,8 @@ Releasing and the community catalog submissions: [docs/RELEASING.md](docs/RELEAS
 
 ## Licence
 
-Apache-2.0. The vendored OpenShell charts are NVIDIA's (Apache-2.0); the Agent Sandbox manifests
+Apache-2.0. The vendored OpenShell charts are the OpenShell project's (Apache-2.0, copyright NVIDIA); the Agent Sandbox manifests
 are the Kubernetes Authors' (Apache-2.0). See [NOTICE](NOTICE).
 
-NVIDIA is a trademark of NVIDIA Corporation. Other names may be trademarks of their owners.
+OpenShell is a CNCF project. NVIDIA is a trademark of NVIDIA Corporation. Other names may be
+trademarks of their owners.

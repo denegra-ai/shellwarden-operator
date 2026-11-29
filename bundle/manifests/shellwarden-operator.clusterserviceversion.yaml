@@ -1,13 +1,13 @@
 apiVersion: operators.coreos.com/v1alpha1
 kind: ClusterServiceVersion
 metadata:
-  name: shellwarden-operator.v0.1.2
+  name: shellwarden-operator.v0.1.3
   annotations:
     capabilities: Seamless Upgrades
     categories: AI/Machine Learning, Security
     containerImage: ghcr.io/denegra-ai/shellwarden-operator@sha256:6d515c50e42f08186fdf5d1718c53af08424a451cd5dabbdac8c0f74f889555c
-    createdAt: '2026-11-10T21:00:24Z'
-    description: Installs and upgrades NVIDIA OpenShell, the runtime that runs AI agents in kernel-confined sandboxes. Community project.
+    createdAt: '2026-11-29T20:01:00Z'
+    description: Installs and upgrades OpenShell (CNCF), the runtime that runs AI agents in kernel-confined sandboxes. Community project.
     repository: https://github.com/denegra-ai/shellwarden-operator
     support: Denegra (community)
     operatorframework.io/suggested-namespace: shellwarden-operator
@@ -22,7 +22,7 @@ metadata:
     features.operators.openshift.io/cnf: 'false'
     features.operators.openshift.io/cni: 'false'
     features.operators.openshift.io/csi: 'false'
-    olm.skipRange: '>=0.1.0 <0.1.2'
+    olm.skipRange: '>=0.1.0 <0.1.3'
     operators.operatorframework.io/internal-objects: '["sandboxes.agents.x-k8s.io"]'
     alm-examples: |-
       [
@@ -70,9 +70,9 @@ metadata:
     operatorframework.io/arch.amd64: supported
     operatorframework.io/os.linux: supported
 spec:
-  displayName: Denegra Shellwarden for NVIDIA OpenShell
-  version: 0.1.2
-  minKubeVersion: 1.29.0
+  displayName: Denegra Shellwarden for OpenShell
+  version: 0.1.3
+  minKubeVersion: 1.33.0
   maturity: alpha
   provider:
     name: Denegra
@@ -83,8 +83,8 @@ spec:
   links:
   - name: Source and documentation
     url: https://github.com/denegra-ai/shellwarden-operator
-  - name: NVIDIA OpenShell
-    url: https://github.com/NVIDIA/OpenShell
+  - name: OpenShell (CNCF)
+    url: https://github.com/ai-openshell/openshell
   - name: Agent Sandbox (kubernetes-sigs)
     url: https://github.com/kubernetes-sigs/agent-sandbox
   keywords:
@@ -111,7 +111,7 @@ spec:
       kind: OpenShell
       version: v1alpha1
       displayName: OpenShell
-      description: An NVIDIA OpenShell install (gateway and sandbox defaults). Create one per cluster.
+      description: An OpenShell install (gateway and sandbox defaults). Create one per cluster.
       resources:
       - kind: StatefulSet
         version: v1
@@ -152,8 +152,8 @@ spec:
         x-descriptors:
         - urn:alm:descriptor:com.tectonic.ui:advanced
       - path: server.telemetryEnabled
-        displayName: Telemetry to NVIDIA
-        description: Send OpenShell's anonymous usage telemetry to NVIDIA. Off by default.
+        displayName: Anonymous telemetry
+        description: Send OpenShell's anonymous usage telemetry. Off by default.
         x-descriptors:
         - urn:alm:descriptor:com.tectonic.ui:booleanSwitch
       - path: server.logLevel
@@ -679,7 +679,7 @@ spec:
               serviceAccountName: agent-sandbox-controller
               containers:
               - name: agent-sandbox-controller
-                image: registry.k8s.io/agent-sandbox/agent-sandbox-controller:v1.0.10@sha256:594f4853913bca2b336d0267fe0978445f1aaa5837ed23797e48e745c8d6b610
+                image: registry.k8s.io/agent-sandbox/agent-sandbox-controller:v1.0.12@sha256:b0ee91a42129919179baf5f429979fee3ab1a3dac6855110b4648a6ff4b44103
                 args:
                 - --leader-elect=true
                 ports:
@@ -705,31 +705,33 @@ spec:
                 seccompProfile:
                   type: RuntimeDefault
   description: |
-    Denegra Shellwarden installs [NVIDIA OpenShell](https://github.com/NVIDIA/OpenShell) and keeps it upgraded.
+    Denegra Shellwarden installs [OpenShell](https://github.com/ai-openshell/openshell) and keeps it upgraded.
     OpenShell is an open-source (Apache-2.0) runtime that runs autonomous AI agents, such as
     coding agents, in sandboxes: Landlock and seccomp confine each agent, every network
     connection goes through a supervisor that checks it against a policy, and credentials are
     injected only into approved requests, so the agent never holds them.
 
-    OpenShell ships a Helm chart. This operator installs that chart, pinned and tested, from one
-    `OpenShell` resource, and lets OLM manage upgrades.
+    OpenShell is a CNCF project, created at NVIDIA. It ships a Helm chart. This operator installs
+    that chart, pinned and tested, from one `OpenShell` resource, and lets OLM manage upgrades.
 
-    **This is a community project by Denegra. It is not made, endorsed or supported by NVIDIA.**
+    **This is a community project by Denegra. It is not made, endorsed or supported by the
+    OpenShell project, the CNCF or NVIDIA.**
 
     ### What it installs
 
     | Version | |
     |---|---|
-    | NVIDIA OpenShell | 0.1.8 |
-    | Agent Sandbox (kubernetes-sigs) | v1.0.10 |
+    | OpenShell | 0.1.10 |
+    | Agent Sandbox (kubernetes-sigs) | v1.0.12 |
 
-    This bundle includes the Agent Sandbox CRD and controller (v1.0.10, kubernetes-sigs, Apache-2.0) that OpenShell needs. If Agent Sandbox is already installed with kubectl, remove its controller Deployment (namespace agent-sandbox-system) first.
+    This bundle includes the Agent Sandbox CRD and controller (v1.0.12, kubernetes-sigs, Apache-2.0) that OpenShell needs. If Agent Sandbox is already installed with kubectl, remove its controller Deployment (namespace agent-sandbox-system) first.
 
     ### Before you install
 
     * **Linux kernel with Landlock ABI 3 or later** (6.2-class) and seccomp user notification on
       the nodes that run sandboxes.
-    * **OpenShift 4.19 or later.** The RHCOS kernels of 4.16 to 4.18 have no Landlock.
+    * **OpenShift 4.20 or later** (Kubernetes 1.33, OpenShell's tested floor since 0.1.10). The RHCOS
+      kernels of 4.16 to 4.18 have no Landlock.
       Everything runs under the `restricted-v2` SCC; the operator detects OpenShift and leaves
       pod user IDs to the SCC.
     * **A network plugin that enforces NetworkPolicy** (OVN-Kubernetes, Calico, Cilium). The
@@ -759,9 +761,10 @@ spec:
 
     ### Defaults that differ from the upstream chart
 
-    * **Telemetry to NVIDIA is off** unless `server.telemetryEnabled: true`.
+    * **Anonymous telemetry is off** unless `server.telemetryEnabled: true`.
     * **Images are pinned by digest.** For a mirror, set `global.image.registry` (for example
-      `mirror.example.com/nvidia`); on OpenShift an ImageDigestMirrorSet needs no change here.
+      `mirror.example.com`, which pulls `mirror.example.com/ai-openshell/gateway`); on OpenShift an
+      ImageDigestMirrorSet needs no change here.
 
     ### Upgrade notes
 
@@ -770,25 +773,36 @@ spec:
     releases on the `alpha` channel and is tested by installing the previous version and
     upgrading. Read OpenShell's release notes before upgrading production gateways.
 
+    * **0.1.3** (OpenShell 0.1.8 to 0.1.10; OpenShift 4.20 or later):
+      * Images now come from `quay.io/ai-openshell`. With `global.image.registry` set to a mirror,
+        the images are pulled from `<mirror>/ai-openshell/<name>`, no longer
+        `<mirror>/openshell/<name>`: mirror them there before upgrading.
+      * Gateway-mediated sandbox service URLs and HTTP/WebSocket forwarding are off by default on
+        Kubernetes. To keep them, set
+        `gatewayConfig."openshell.gateway".enable_gateway_service_routing: true` before upgrading.
+      * The metrics endpoint is switched with `metrics.enabled`; `service.metricsPort: 0` now fails.
+      * OCSF: write denials report Create, Update or Delete instead of Other; select them by
+        `class_uid: 6003` and `status_id: 2`.
     * **0.1.2** (OpenShell 0.1.6 to 0.1.8): OpenShell writes OCSF 1.8.0 records only since 0.1.7.
       A log pipeline that parsed 1.1 or 1.3 records needs updating; `server.ocsfLog.schemaVersion`
       is now ignored.
 
-    NVIDIA is a trademark of NVIDIA Corporation. Other names may be trademarks of their owners.
+    OpenShell is a project of the Cloud Native Computing Foundation. NVIDIA is a trademark of
+    NVIDIA Corporation. Other names may be trademarks of their owners.
   icon:
   - base64data: PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgcng9IjI0IiBmaWxsPSIjMGIzZDkxIi8+PHBhdGggZD0iTTY0IDE4Yy0yNCAwLTQyIDIwLTQyIDQ0IDAgMzAgMjYgNDggNDIgNDhzNDItMTggNDItNDhjMC0yNC0xOC00NC00Mi00NHoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI3Ii8+PHBhdGggZD0iTTY0IDMwdjc2TTQyIDQwYzggMTAgOCA1MiAwIDYyTTg2IDQwYy04IDEwLTggNTIgMCA2MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxyZWN0IHg9IjUwIiB5PSI1NiIgd2lkdGg9IjI4IiBoZWlnaHQ9IjIyIiByeD0iNCIgZmlsbD0iIzM4YmRmOCIvPjxwYXRoIGQ9Ik01NiA2M2w1IDQtNSA0TTY0IDcyaDgiIHN0cm9rZT0iIzBiM2Q5MSIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4K
     mediatype: image/svg+xml
-  replaces: shellwarden-operator.v0.1.1
+  replaces: shellwarden-operator.v0.1.2
   relatedImages:
   - name: operator
     image: ghcr.io/denegra-ai/shellwarden-operator@sha256:6d515c50e42f08186fdf5d1718c53af08424a451cd5dabbdac8c0f74f889555c
   - name: openshell-gateway
-    image: ghcr.io/nvidia/openshell/gateway@sha256:d66352a54c680b652e5ddd7d19b9c1189568d18016f360b9b8c64014f13d89c4
+    image: quay.io/ai-openshell/gateway@sha256:9ee945079d1f9b784d59232ba38e133b9b2797b821dc5cadb4abfccb51902f1d
   - name: openshell-supervisor
-    image: ghcr.io/nvidia/openshell/supervisor@sha256:deadeacfdba6d12ca27e538d0002696369d4de5a4fcad075ab503495503af9d1
+    image: quay.io/ai-openshell/supervisor@sha256:3bfb2f5a145a9e93495870682bf5fda242df76e0f3017a9279355e7606fbf3f2
   - name: openshell-sandbox-runtime
-    image: ghcr.io/nvidia/openshell/sandbox@sha256:f0fe7dbf18d833acb5da99c405231124718f23b524aa8e3c0108e6f37530033b
+    image: quay.io/ai-openshell/sandbox@sha256:32464032861d3efa30259099a6a9c5541f6b3a5b6bef4eb273d70a7e5d7e994d
   - name: sandbox-base
-    image: nvcr.io/nvidia/base/ubuntu@sha256:fef8f2708dbb85fbfcba6503d805397d89d9210f375362ff3b9f7888eb297ca5
+    image: nvcr.io/nvidia/base/ubuntu@sha256:8b39ffabffe34dbd03644f0d92e82587681bca5ced1cf762a9c9d6523e177b17
   - name: agent-sandbox-controller
-    image: registry.k8s.io/agent-sandbox/agent-sandbox-controller:v1.0.10@sha256:594f4853913bca2b336d0267fe0978445f1aaa5837ed23797e48e745c8d6b610
+    image: registry.k8s.io/agent-sandbox/agent-sandbox-controller:v1.0.12@sha256:b0ee91a42129919179baf5f429979fee3ab1a3dac6855110b4648a6ff4b44103
