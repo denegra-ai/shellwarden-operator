@@ -152,6 +152,15 @@ Risks and the exit:
   - 0.1.2 (2026-11-10): that 0.1.1 install upgraded in place to 0.1.2 through OLM. Every pod
     stayed under `restricted-v2`, the sandbox started on 0.1.1 kept its pod, and a new sandbox's
     write to `/etc` was denied.
+  - 0.1.3 on **OpenShift 5.0.0** (CRC, Kubernetes 1.36.5; 2026-11-30): 0.1.2 installed from Red
+    Hat's `community-operator-index:v5.0`, a sandbox started, then an in-place upgrade to 0.1.3
+    (OpenShell 0.1.8 → 0.1.10, images moving from ghcr.io/nvidia to quay.io/ai-openshell). Every
+    pod stayed under `restricted-v2`, the sandbox kept its pod, a new sandbox's write to `/etc`
+    was denied, drift repair and a spec change worked, and an invalid spec
+    (`service.metricsPort: 0`) showed `Irreconcilable` with the chart's message while the running
+    gateway kept serving; reverting it recovered. The chart rename in 0.1.10 would have stopped
+    every upgraded install from reconciling; `helm-charts/PATCHES.md` item 5 keeps the old name.
+    0.1.3 was not run on OpenShift 4.20 itself.
 - Exposure: `openshiftRoute.enabled` gives a passthrough Route (the gateway terminates its own
   TLS).
 - The operator's own pods: UBI 9 minimal, non-root, no UID pinned, `RuntimeDefault` seccomp,
