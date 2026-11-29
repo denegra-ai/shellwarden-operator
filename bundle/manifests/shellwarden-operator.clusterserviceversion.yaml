@@ -6,7 +6,7 @@ metadata:
     capabilities: Seamless Upgrades
     categories: AI/Machine Learning, Security
     containerImage: ghcr.io/denegra-ai/shellwarden-operator@sha256:6d515c50e42f08186fdf5d1718c53af08424a451cd5dabbdac8c0f74f889555c
-    createdAt: '2026-11-29T20:01:00Z'
+    createdAt: '2026-11-29T21:03:25Z'
     description: Installs and upgrades OpenShell (CNCF), the runtime that runs AI agents in kernel-confined sandboxes. Community project.
     repository: https://github.com/denegra-ai/shellwarden-operator
     support: Denegra (community)

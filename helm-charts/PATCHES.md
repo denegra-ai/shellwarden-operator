@@ -31,3 +31,9 @@ No template is changed. Only these default values are, by `hack/vendor-charts.sh
    so the restricted-v2 SCC assigns the namespace's range. A copy rather than a value override,
    because helm-operator's `overrideValues` cannot delete a value (`"null"` arrives as a string).
    Templates are identical to `openshell/`.
+5. `openshell/Chart.yaml` `name`: `openshell` → `helm-chart`, the name 0.1.8 and earlier used.
+   helm-operator will not upgrade a release whose chart name changed ("duplicate release name:
+   found existing release with name "openshell" for chart "helm-chart""), so without this every
+   `OpenShell` installed by operator 0.1.0–0.1.2 stops reconciling after the upgrade
+   (`make upgrade-e2e` caught it). Resource names come from `nameOverride: openshell`, so only
+   the `helm.sh/chart` label sees the chart name.

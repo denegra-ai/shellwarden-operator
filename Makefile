@@ -99,8 +99,8 @@ catalog-build: ## Render a one-bundle FBC catalog for BUNDLE_IMG and build CATAL
 
 lab-registry: ## Start the lab registry on the kind network (host port LAB_PORT)
 	docker network inspect kind >/dev/null 2>&1 || docker network create kind
-	docker inspect $(LAB_REGISTRY_NAME) >/dev/null 2>&1 \
-	  || docker run -d --restart=no --name $(LAB_REGISTRY_NAME) --network kind -p 127.0.0.1:$(LAB_PORT):5000 registry:2
+	if docker inspect $(LAB_REGISTRY_NAME) >/dev/null 2>&1; then docker start $(LAB_REGISTRY_NAME) >/dev/null; \
+	  else docker run -d --restart=no --name $(LAB_REGISTRY_NAME) --network kind -p 127.0.0.1:$(LAB_PORT):5000 registry:2; fi
 
 kind-up: lab-registry ## Create the kind cluster that pulls from the lab registry
 	kind get clusters | grep -qx $(KIND_CLUSTER) || kind create cluster --name $(KIND_CLUSTER) --config hack/kind.yaml

@@ -21,6 +21,12 @@ rm -rf "$out/openshell-workspace"
 mv "$tmp/openshell-workspace" "$out/openshell-workspace"
 rm -rf "$out/openshell-workspace/tests" "$out/openshell-workspace/README.md"
 
+# PATCHES.md, 5: keep the chart name the releases were installed with. 0.1.10 renamed the chart
+# from helm-chart to openshell, and helm-operator refuses to upgrade a release whose chart name
+# changed ("duplicate release name"), so every OpenShell installed by 0.1.0-0.1.2 would stop
+# reconciling. Resource names come from nameOverride ("openshell"), not the chart name.
+yq -i '.name = "helm-chart"' "$out/openshell/Chart.yaml"
+
 # PATCHES.md, 1: anonymous telemetry off by default.
 # PATCHES.md, 2: every image by digest, so a mirror needs only global.image.registry.
 # Edited line by line (yq would rewrite the whole file's layout); yq then checks the result.
