@@ -1,33 +1,33 @@
-# Denegra Shellwarden for NVIDIA OpenShell: the shellwarden-operator.
+# Denegra Shellwarden for OpenShell: the shellwarden-operator.
 #
 # Needs: docker, and the tools in hack/tools.Dockerfile (opm, operator-sdk, kubectl, helm, yq,
 # kind, python3 + PyYAML). Without them, run any target through the tools image:
 #   hack/make.sh <target>
 
-VERSION ?= 0.1.2
+VERSION ?= 0.1.3
 # The previous release this one replaces, and the range it may skip. Empty for the first release.
-REPLACES ?= shellwarden-operator.v0.1.1
-SKIP_RANGE ?= >=0.1.0 <0.1.2
-OPENSHELL_VERSION ?= 0.1.8
-OPENSHIFT_VERSIONS ?= v4.19
+REPLACES ?= shellwarden-operator.v0.1.2
+SKIP_RANGE ?= >=0.1.0 <0.1.3
+OPENSHELL_VERSION ?= 0.1.10
+OPENSHIFT_VERSIONS ?= v4.20
 # required: OLM installs kubernetes-sigs' Agent Sandbox Operator as a dependency (OperatorHub.io).
 # bundled: the bundle carries the Agent Sandbox CRD and controller (OpenShift community catalog).
 AGENT_SANDBOX ?= bundled
-AGENT_SANDBOX_VERSION ?= v1.0.10
-AGENT_SANDBOX_IMG ?= registry.k8s.io/agent-sandbox/agent-sandbox-controller:v1.0.10@sha256:594f4853913bca2b336d0267fe0978445f1aaa5837ed23797e48e745c8d6b610
+AGENT_SANDBOX_VERSION ?= v1.0.12
+AGENT_SANDBOX_IMG ?= registry.k8s.io/agent-sandbox/agent-sandbox-controller:v1.0.12@sha256:b0ee91a42129919179baf5f429979fee3ab1a3dac6855110b4648a6ff4b44103
 
 # The digests make vendor pins into the gateway chart's values (helm-charts/PATCHES.md).
-GATEWAY_DIGEST ?= sha256:d66352a54c680b652e5ddd7d19b9c1189568d18016f360b9b8c64014f13d89c4
-SUPERVISOR_DIGEST ?= sha256:deadeacfdba6d12ca27e538d0002696369d4de5a4fcad075ab503495503af9d1
-SANDBOX_RUNTIME_DIGEST ?= sha256:f0fe7dbf18d833acb5da99c405231124718f23b524aa8e3c0108e6f37530033b
+GATEWAY_DIGEST ?= sha256:9ee945079d1f9b784d59232ba38e133b9b2797b821dc5cadb4abfccb51902f1d
+SUPERVISOR_DIGEST ?= sha256:3bfb2f5a145a9e93495870682bf5fda242df76e0f3017a9279355e7606fbf3f2
+SANDBOX_RUNTIME_DIGEST ?= sha256:32464032861d3efa30259099a6a9c5541f6b3a5b6bef4eb273d70a7e5d7e994d
 # nvcr.io/nvidia/base/ubuntu:24.04, OpenShell's default sandbox image.
-SANDBOX_BASE_DIGEST ?= sha256:fef8f2708dbb85fbfcba6503d805397d89d9210f375362ff3b9f7888eb297ca5
+SANDBOX_BASE_DIGEST ?= sha256:8b39ffabffe34dbd03644f0d92e82587681bca5ced1cf762a9c9d6523e177b17
 
 # Where images go. Nothing is pushed to a public registry by any target here; publishing is a
 # release step (docs/RELEASING.md). The lab targets use a local registry instead (LAB_*).
 REGISTRY ?= ghcr.io/denegra-ai
 # The released image, pinned by digest (built by .github/workflows/image.yaml as v$(VERSION)).
-IMG ?= $(REGISTRY)/shellwarden-operator@sha256:6d515c50e42f08186fdf5d1718c53af08424a451cd5dabbdac8c0f74f889555c
+IMG ?= $(REGISTRY)/shellwarden-operator@sha256:ae2b2daf6dcf351b23b05d7314c9bb1963cb9892a436e3a6dd479d1a94a8ad15
 BUNDLE_IMG ?= $(REGISTRY)/shellwarden-operator-bundle:v$(VERSION)
 CATALOG_IMG ?= $(REGISTRY)/shellwarden-operator-catalog:v$(VERSION)
 REVISION ?= $(shell git rev-parse HEAD 2>/dev/null)
@@ -99,8 +99,8 @@ catalog-build: ## Render a one-bundle FBC catalog for BUNDLE_IMG and build CATAL
 
 lab-registry: ## Start the lab registry on the kind network (host port LAB_PORT)
 	docker network inspect kind >/dev/null 2>&1 || docker network create kind
-	docker inspect $(LAB_REGISTRY_NAME) >/dev/null 2>&1 \
-	  || docker run -d --restart=no --name $(LAB_REGISTRY_NAME) --network kind -p 127.0.0.1:$(LAB_PORT):5000 registry:2
+	if docker inspect $(LAB_REGISTRY_NAME) >/dev/null 2>&1; then docker start $(LAB_REGISTRY_NAME) >/dev/null; \
+	  else docker run -d --restart=no --name $(LAB_REGISTRY_NAME) --network kind -p 127.0.0.1:$(LAB_PORT):5000 registry:2; fi
 
 kind-up: lab-registry ## Create the kind cluster that pulls from the lab registry
 	kind get clusters | grep -qx $(KIND_CLUSTER) || kind create cluster --name $(KIND_CLUSTER) --config hack/kind.yaml

@@ -11,7 +11,7 @@ metadata:
     categories: AI/Machine Learning, Security
     containerImage: IMG
     createdAt: CREATED_AT
-    description: Installs and upgrades NVIDIA OpenShell, the runtime that runs AI agents in kernel-confined sandboxes. Community project.
+    description: Installs and upgrades OpenShell (CNCF), the runtime that runs AI agents in kernel-confined sandboxes. Community project.
     repository: https://github.com/denegra-ai/shellwarden-operator
     support: Denegra (community)
     operatorframework.io/suggested-namespace: shellwarden-operator
@@ -30,9 +30,9 @@ metadata:
     operatorframework.io/arch.amd64: supported
     operatorframework.io/os.linux: supported
 spec:
-  displayName: Denegra Shellwarden for NVIDIA OpenShell
+  displayName: Denegra Shellwarden for OpenShell
   version: VERSION
-  minKubeVersion: 1.29.0
+  minKubeVersion: 1.33.0
   maturity: alpha
   provider:
     name: Denegra
@@ -43,8 +43,8 @@ spec:
   links:
     - name: Source and documentation
       url: https://github.com/denegra-ai/shellwarden-operator
-    - name: NVIDIA OpenShell
-      url: https://github.com/NVIDIA/OpenShell
+    - name: OpenShell (CNCF)
+      url: https://github.com/ai-openshell/openshell
     - name: Agent Sandbox (kubernetes-sigs)
       url: https://github.com/kubernetes-sigs/agent-sandbox
   keywords:
@@ -71,7 +71,7 @@ spec:
         kind: OpenShell
         version: v1alpha1
         displayName: OpenShell
-        description: An NVIDIA OpenShell install (gateway and sandbox defaults). Create one per cluster.
+        description: An OpenShell install (gateway and sandbox defaults). Create one per cluster.
         resources:
           - {kind: StatefulSet, version: v1}
           - {kind: Deployment, version: v1}
@@ -98,8 +98,8 @@ spec:
             description: Registry and pull policy for all OpenShell images.
             x-descriptors: ['urn:alm:descriptor:com.tectonic.ui:advanced']
           - path: server.telemetryEnabled
-            displayName: Telemetry to NVIDIA
-            description: Send OpenShell's anonymous usage telemetry to NVIDIA. Off by default.
+            displayName: Anonymous telemetry
+            description: Send OpenShell's anonymous usage telemetry. Off by default.
             x-descriptors: ['urn:alm:descriptor:com.tectonic.ui:booleanSwitch']
           - path: server.logLevel
             displayName: Log level
@@ -181,22 +181,23 @@ spec:
       permissions: []
       deployments: []
   description: |
-    Denegra Shellwarden installs [NVIDIA OpenShell](https://github.com/NVIDIA/OpenShell) and keeps it upgraded.
+    Denegra Shellwarden installs [OpenShell](https://github.com/ai-openshell/openshell) and keeps it upgraded.
     OpenShell is an open-source (Apache-2.0) runtime that runs autonomous AI agents, such as
     coding agents, in sandboxes: Landlock and seccomp confine each agent, every network
     connection goes through a supervisor that checks it against a policy, and credentials are
     injected only into approved requests, so the agent never holds them.
 
-    OpenShell ships a Helm chart. This operator installs that chart, pinned and tested, from one
-    `OpenShell` resource, and lets OLM manage upgrades.
+    OpenShell is a CNCF project, created at NVIDIA. It ships a Helm chart. This operator installs
+    that chart, pinned and tested, from one `OpenShell` resource, and lets OLM manage upgrades.
 
-    **This is a community project by Denegra. It is not made, endorsed or supported by NVIDIA.**
+    **This is a community project by Denegra. It is not made, endorsed or supported by the
+    OpenShell project, the CNCF or NVIDIA.**
 
     ### What it installs
 
     | Version | |
     |---|---|
-    | NVIDIA OpenShell | OPENSHELL_VERSION |
+    | OpenShell | OPENSHELL_VERSION |
     | Agent Sandbox (kubernetes-sigs) | AGENT_SANDBOX_VERSION |
 
     AGENT_SANDBOX_NOTE
@@ -205,7 +206,8 @@ spec:
 
     * **Linux kernel with Landlock ABI 3 or later** (6.2-class) and seccomp user notification on
       the nodes that run sandboxes.
-    * **OpenShift 4.19 or later.** The RHCOS kernels of 4.16 to 4.18 have no Landlock.
+    * **OpenShift 4.20 or later** (Kubernetes 1.33, OpenShell's tested floor since 0.1.10). The RHCOS
+      kernels of 4.16 to 4.18 have no Landlock.
       Everything runs under the `restricted-v2` SCC; the operator detects OpenShift and leaves
       pod user IDs to the SCC.
     * **A network plugin that enforces NetworkPolicy** (OVN-Kubernetes, Calico, Cilium). The
@@ -235,9 +237,10 @@ spec:
 
     ### Defaults that differ from the upstream chart
 
-    * **Telemetry to NVIDIA is off** unless `server.telemetryEnabled: true`.
+    * **Anonymous telemetry is off** unless `server.telemetryEnabled: true`.
     * **Images are pinned by digest.** For a mirror, set `global.image.registry` (for example
-      `mirror.example.com/nvidia`); on OpenShift an ImageDigestMirrorSet needs no change here.
+      `mirror.example.com`, which pulls `mirror.example.com/ai-openshell/gateway`); on OpenShift an
+      ImageDigestMirrorSet needs no change here.
 
     ### Upgrade notes
 
@@ -246,11 +249,22 @@ spec:
     releases on the `alpha` channel and is tested by installing the previous version and
     upgrading. Read OpenShell's release notes before upgrading production gateways.
 
+    * **0.1.3** (OpenShell 0.1.8 to 0.1.10; OpenShift 4.20 or later):
+      * Images now come from `quay.io/ai-openshell`. With `global.image.registry` set to a mirror,
+        the images are pulled from `<mirror>/ai-openshell/<name>`, no longer
+        `<mirror>/openshell/<name>`: mirror them there before upgrading.
+      * Gateway-mediated sandbox service URLs and HTTP/WebSocket forwarding are off by default on
+        Kubernetes. To keep them, set
+        `gatewayConfig."openshell.gateway".enable_gateway_service_routing: true` before upgrading.
+      * The metrics endpoint is switched with `metrics.enabled`; `service.metricsPort: 0` now fails.
+      * OCSF: write denials report Create, Update or Delete instead of Other; select them by
+        `class_uid: 6003` and `status_id: 2`.
     * **0.1.2** (OpenShell 0.1.6 to 0.1.8): OpenShell writes OCSF 1.8.0 records only since 0.1.7.
       A log pipeline that parsed 1.1 or 1.3 records needs updating; `server.ocsfLog.schemaVersion`
       is now ignored.
 
-    NVIDIA is a trademark of NVIDIA Corporation. Other names may be trademarks of their owners.
+    OpenShell is a project of the Cloud Native Computing Foundation. NVIDIA is a trademark of
+    NVIDIA Corporation. Other names may be trademarks of their owners.
   icon:
     - base64data: ICON_BASE64
       mediatype: image/svg+xml

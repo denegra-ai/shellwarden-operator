@@ -4,7 +4,7 @@
 # into the resource changes what is deployed. Evidence goes to $EVIDENCE (default dist/e2e).
 set -eu
 : "${CATALOG_IMG:?}" "${VERSION:?}" "${LAB_REGISTRY:?}" "${LAB_PUSH:?}"
-OPENSHELL_VERSION=${OPENSHELL_VERSION:-0.1.8}
+OPENSHELL_VERSION=${OPENSHELL_VERSION:-0.1.10}
 EVIDENCE=${EVIDENCE:-dist/e2e}
 NS=openshell
 mkdir -p "$EVIDENCE"
@@ -98,7 +98,7 @@ step "a sandbox, through the openshell CLI"
 cli=$LAB_PUSH/shellwarden-lab-cli:$OPENSHELL_VERSION
 if ! docker image inspect "$cli" >/dev/null 2>&1; then
   d=$(mktemp -d)
-  base=https://github.com/NVIDIA/OpenShell/releases/download/v$OPENSHELL_VERSION
+  base=https://github.com/ai-openshell/openshell/releases/download/v$OPENSHELL_VERSION
   curl -fsSL -o "$d/openshell.tgz" "$base/openshell-x86_64-unknown-linux-musl.tar.gz"
   curl -fsSL -o "$d/sums" "$base/openshell-checksums-sha256.txt"
   (cd "$d" && grep ' openshell-x86_64-unknown-linux-musl.tar.gz$' sums | sed 's| openshell-x86_64-unknown-linux-musl.tar.gz$| openshell.tgz|' | sha256sum -c -)

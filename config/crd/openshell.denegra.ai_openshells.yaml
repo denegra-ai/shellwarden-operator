@@ -26,7 +26,7 @@ spec:
       schema:
         openAPIV3Schema:
           description: >-
-            An NVIDIA OpenShell install: the gateway, its configuration and the sandbox defaults.
+            An OpenShell install: the gateway, its configuration and the sandbox defaults.
             One per cluster. spec holds the values of the upstream OpenShell Helm chart; the fields
             typed here are the common ones, and any other value of that chart is accepted as well.
           type: object

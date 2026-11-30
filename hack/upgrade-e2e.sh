@@ -8,7 +8,7 @@
 set -eu
 : "${VERSION:?}" "${PREVIOUS:?}" "${AGENT_SANDBOX:?}" "${LAB_REGISTRY:?}" "${LAB_PUSH:?}"
 PREVIOUS_OPENSHELL=${PREVIOUS_OPENSHELL:-0.1.6}
-OPENSHELL_VERSION=${OPENSHELL_VERSION:-0.1.8}
+OPENSHELL_VERSION=${OPENSHELL_VERSION:-0.1.10}
 EVIDENCE=${EVIDENCE:-dist/upgrade-e2e-$AGENT_SANDBOX}
 NS=openshell
 case $AGENT_SANDBOX in
@@ -44,7 +44,7 @@ cli_image() {
   img=$LAB_PUSH/shellwarden-lab-cli:$1
   if ! docker image inspect "$img" >/dev/null 2>&1; then
     d=$(mktemp -d)
-    base=https://github.com/NVIDIA/OpenShell/releases/download/v$1
+    base=https://github.com/ai-openshell/openshell/releases/download/v$1
     curl -fsSL -o "$d/openshell.tgz" "$base/openshell-x86_64-unknown-linux-musl.tar.gz"
     curl -fsSL -o "$d/sums" "$base/openshell-checksums-sha256.txt"
     (cd "$d" && grep ' openshell-x86_64-unknown-linux-musl.tar.gz$' sums | sed 's| openshell-x86_64-unknown-linux-musl.tar.gz$| openshell.tgz|' | sha256sum -c -)

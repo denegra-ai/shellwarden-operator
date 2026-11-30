@@ -10,7 +10,7 @@ Environment (the Makefile sets all of it):
   OPENSHELL_VERSION           the upstream release the vendored charts come from
   AGENT_SANDBOX               required | bundled (see docs/DESIGN.md)
   AGENT_SANDBOX_VERSION, AGENT_SANDBOX_IMG   the controller, for the bundled variant
-  OPENSHIFT_VERSIONS          com.redhat.openshift.versions, e.g. v4.19
+  OPENSHIFT_VERSIONS          com.redhat.openshift.versions, e.g. v4.20
   REPLACES, SKIP_RANGE        the upgrade edge (both optional; the first release has none)
   CREATED_AT                  defaults to now (UTC)
   OUT                         output directory, default bundle
